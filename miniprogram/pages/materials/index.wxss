@@ -1,0 +1,3 @@
+.material-search {
+  flex-shrink: 0;
+}

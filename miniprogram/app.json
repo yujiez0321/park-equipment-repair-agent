@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/list/index",
+    "pages/create/index",
+    "pages/detail/index",
+    "pages/materials/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#fdeef6",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "园区设备报修",
+    "backgroundColor": "#f5f2ff",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": true
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

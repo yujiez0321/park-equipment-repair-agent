@@ -1,0 +1,21 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/park_repair?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USER:park_repair}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    time-zone: UTC
+app:
+  upload-dir: ${UPLOAD_DIR:./data/files}
+  bootstrap-password: ${SUPERVISOR_INITIAL_PASSWORD:}
+  demo: false
+  zone: Asia/Shanghai

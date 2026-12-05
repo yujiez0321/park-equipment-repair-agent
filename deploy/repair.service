@@ -1,0 +1,19 @@
+[Unit]
+Description=Park Repair Service
+After=network.target mysql.service
+
+[Service]
+User=park-repair
+Group=park-repair
+WorkingDirectory=/opt/park-repair
+EnvironmentFile=/etc/park-repair/repair.env
+StateDirectory=park-repair
+UMask=0027
+ExecStart=/usr/bin/java -Xms96m -Xmx384m -jar /opt/park-repair/repair-server.jar
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

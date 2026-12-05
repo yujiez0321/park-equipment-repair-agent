@@ -1,0 +1,132 @@
+<view class="screen has-dock">
+  <view class="stepper">
+    <view class="step-item {{device ? 'done' : 'current'}}">
+      <view class="step-num">1</view>
+      <text class="step-text">选设备</text>
+    </view>
+    <view class="step-bar {{device ? 'done' : ''}}"/>
+    <view class="step-item {{description ? 'done' : (device ? 'current' : '')}}">
+      <view class="step-num">2</view>
+      <text class="step-text">填故障</text>
+    </view>
+    <view class="step-bar {{device && description ? 'done' : ''}}"/>
+    <view class="step-item {{device && description ? 'current' : ''}}">
+      <view class="step-num">3</view>
+      <text class="step-text">提交单据</text>
+    </view>
+  </view>
+
+  <view class="card stack">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <view class="section-dot"/>
+        <view>
+          <text class="title">1. 选择故障设备</text>
+          <text class="subtitle">按设备名称或编号检索启用设备</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="row">
+      <input
+        placeholder="输入设备名称或编号（如 EQ-001）"
+        maxlength="100"
+        confirm-type="search"
+        value="{{keyword}}"
+        disabled="{{busy}}"
+        bindinput="keyword"
+        bindconfirm="search"
+      />
+      <button class="secondary compact" bindtap="search" disabled="{{loading || busy}}" loading="{{loading}}">搜索</button>
+    </view>
+
+    <view wx:if="{{device}}" class="device-selected-box">
+      <view class="row">
+        <text class="device-name">{{device.name}}</text>
+        <view class="state ASSIGNED">
+          <view class="state-dot"/>
+          <text>已选中</text>
+        </view>
+      </view>
+      <text class="device-location code">{{device.code}} · {{device.building}} · {{device.floor}}</text>
+    </view>
+
+    <view wx:if="{{loading && !devices.length}}" class="muted" style="text-align:center;padding:24rpx 0;">正在检索设备列表…</view>
+
+    <view wx:elif="{{devices.length}}" class="device-list">
+      <view
+        wx:for="{{devices}}"
+        wx:key="id"
+        class="device-item {{device && device.id === item.id ? 'selected' : ''}}"
+        bindtap="select"
+        data-id="{{item.id}}"
+      >
+        <view class="device-item-main">
+          <text class="device-name">{{item.name}}</text>
+          <text class="device-location code">{{item.code}} · {{item.building}} · {{item.floor}}</text>
+        </view>
+        <text class="device-check">{{device && device.id === item.id ? '已选' : '选择'}}</text>
+      </view>
+    </view>
+
+    <view wx:elif="{{!loading && !error}}" class="empty-card" style="margin-bottom:0;padding:34rpx 20rpx;">
+      <text class="empty-title">未找到匹配的启用设备</text>
+      <text class="empty-desc">请尝试更换编号或清空关键词重新搜索</text>
+    </view>
+  </view>
+
+  <view class="card stack">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <view class="section-dot"/>
+        <view>
+          <text class="title">2. 故障描述与现场照片</text>
+          <text class="subtitle">清晰描述现象有助于主管快速派单</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field-group">
+      <view class="field-head">
+        <text class="field">故障现象描述</text>
+        <text class="field-count">{{description.length}} / 500</text>
+      </view>
+      <textarea
+        placeholder="请详细描述故障部位、异常现象或报错信息（1 至 500 字）"
+        maxlength="-1"
+        value="{{description}}"
+        disabled="{{busy}}"
+        bindinput="input"
+      />
+    </view>
+
+    <view class="field-group">
+      <view class="field-head">
+        <text class="field">现场照片（可选）</text>
+        <text class="field-count">{{photos.length}} / 3 张 · 每张 ≤ 5 MB</text>
+      </view>
+      <view class="photo-grid">
+        <view class="photo-tile" wx:for="{{photos}}" wx:key="path">
+          <image class="photo" mode="aspectFill" src="{{item.path}}" />
+          <button class="secondary photo-remove" data-index="{{index}}" bindtap="remove" disabled="{{busy || picking}}">移除</button>
+        </view>
+        <view wx:if="{{photos.length < 3}}" class="photo-add" bindtap="photos">
+          <text class="photo-add-plus">+</text>
+          <text>{{picking ? '处理中…' : '添加照片'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-card">
+    <text class="error-text">{{error}}</text>
+    <button wx:if="{{!devices.length}}" class="secondary compact" bindtap="search" disabled="{{loading || busy}}">重试</button>
+  </view>
+
+  <view class="bottom-dock">
+    <text class="dock-hint">{{device ? ('已选设备：' + device.name + '（' + device.code + '）') : '请先在上方选择一台故障设备'}}</text>
+    <button class="primary" loading="{{busy}}" disabled="{{busy || picking}}" bindtap="submit">
+      {{busy ? '正在提交报修…' : '提交报修工单'}}
+    </button>
+  </view>
+</view>

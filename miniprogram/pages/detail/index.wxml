@@ -1,0 +1,181 @@
+<view class="screen {{order && !form && (order.canAccept || (order.canSubmit && !stale) || order.canReview) ? 'has-dock' : ''}}">
+  <view wx:if="{{error}}" class="error-card">
+    <text class="error-text">{{error}}</text>
+    <button class="secondary compact" bindtap="refresh" disabled="{{loading}}">重试</button>
+  </view>
+
+  <view wx:if="{{loading && !order}}" class="empty-card">
+    <text class="empty-title">正在加载工单详情…</text>
+    <text class="empty-desc">正在同步工单状态、图片与时间线</text>
+  </view>
+
+  <block wx:if="{{order}}">
+    <view class="hero">
+      <view class="row-start">
+        <view class="state {{order.status}}">
+          <view class="state-dot"/>
+          <text>{{order.stateLabel}}</text>
+        </view>
+        <button class="ghost compact" bindtap="refresh" loading="{{loading}}" disabled="{{busy || loading}}">刷新</button>
+      </view>
+      <text class="hero-title spaced">{{order.equipmentName}}</text>
+      <text class="hero-note code">工单号：{{order.orderNo}}</text>
+      <text class="hero-note">报修时间：{{order.time}}</text>
+    </view>
+
+    <view class="stepper">
+      <view class="step-item {{order.stepIndex >= 1 ? 'done' : ''}}">
+        <view class="step-num">1</view>
+        <text class="step-text">已报修</text>
+      </view>
+      <view class="step-bar {{order.stepIndex >= 2 ? 'done' : ''}}"/>
+      <view class="step-item {{order.stepIndex >= 2 ? 'done' : ''}}">
+        <view class="step-num">2</view>
+        <text class="step-text">已派单</text>
+      </view>
+      <view class="step-bar {{order.stepIndex >= 3 ? 'done' : ''}}"/>
+      <view class="step-item {{order.stepIndex >= 3 ? 'done' : ''}}">
+        <view class="step-num">3</view>
+        <text class="step-text">维修中</text>
+      </view>
+      <view class="step-bar {{order.stepIndex >= 4 ? 'done' : ''}}"/>
+      <view class="step-item {{order.stepIndex >= 4 ? 'done' : ''}}">
+        <view class="step-num">4</view>
+        <text class="step-text">{{order.status === 'CLOSED' ? '已结单' : '待验收'}}</text>
+      </view>
+    </view>
+
+    <view class="card stack">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <view class="section-dot"/>
+          <text class="title">工单信息与故障描述</text>
+        </view>
+      </view>
+      <view class="fact-grid">
+        <view class="fact-item">
+          <text class="fact-label">设备位置</text>
+          <text class="fact-value">{{order.building}} · {{order.floor}}</text>
+        </view>
+        <view class="fact-item">
+          <text class="fact-label">当前维修员</text>
+          <text class="fact-value">{{order.assigneeName || '待主管指派'}}</text>
+        </view>
+        <view class="fact-item">
+          <text class="fact-label">报修人</text>
+          <text class="fact-value">{{order.reporterName || '—'}}</text>
+        </view>
+        <view class="fact-item">
+          <text class="fact-label">当前状态</text>
+          <text class="fact-value">{{order.stateLabel}}</text>
+        </view>
+      </view>
+      <view class="line"/>
+      <text class="field">故障描述</text>
+      <text class="note">{{order.description}}</text>
+    </view>
+
+    <view wx:if="{{stale}}" class="card stack">
+      <view class="error-card" style="margin-bottom:0;">
+        <text class="error-text">本地草稿属于之前的维修轮次，请核对最新记录后清除旧草稿。</text>
+      </view>
+      <button class="secondary" bindtap="discard">清除旧草稿</button>
+    </view>
+
+    <view wx:if="{{form === 'RETURN'}}" class="card stack">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <view class="section-dot"/>
+          <view>
+            <text class="title">退回返工说明</text>
+            <text class="subtitle">说明未通过验收的具体原因，工单将退回维修员</text>
+          </view>
+        </view>
+        <button class="secondary compact" bindtap="cancelForm" disabled="{{busy}}">取消</button>
+      </view>
+      <view class="field-group">
+        <view class="field-head">
+          <text class="field">退回原因</text>
+          <text class="field-count">{{reason.length}} / 500</text>
+        </view>
+        <textarea value="{{reason}}" data-field="reason" bindinput="input" placeholder="填写返工原因（1 至 500 字）" maxlength="-1" disabled="{{busy}}" />
+      </view>
+      <button class="danger" bindtap="act" loading="{{busy}}" disabled="{{busy || loading}}">确认退回返工</button>
+    </view>
+
+    <view wx:if="{{form === 'SUBMIT'}}" class="card stack">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <view class="section-dot"/>
+          <view>
+            <text class="title">填写维修反馈</text>
+            <text class="subtitle">记录处理结果并可上传维修后照片</text>
+          </view>
+        </view>
+        <button class="secondary compact" bindtap="cancelForm" disabled="{{busy || picking}}">收起</button>
+      </view>
+      <view class="field-group">
+        <view class="field-head">
+          <text class="field">本轮维修结果</text>
+          <text class="field-count">{{result.length}} / 500</text>
+        </view>
+        <textarea value="{{result}}" data-field="result" bindinput="input" placeholder="填写更换部件、处理步骤与复测结论（1 至 500 字）" maxlength="-1" disabled="{{busy}}" />
+      </view>
+      <view class="field-group">
+        <view class="field-head">
+          <text class="field">维修照片（可选）</text>
+          <text class="field-count">{{photos.length}} / 3 张 · 每张 ≤ 5 MB</text>
+        </view>
+        <view class="photo-grid">
+          <view class="photo-tile" wx:for="{{photos}}" wx:key="path">
+            <image class="photo" mode="aspectFill" src="{{item.path}}" />
+            <button class="secondary photo-remove" data-index="{{index}}" bindtap="remove" disabled="{{busy || picking}}">移除</button>
+          </view>
+          <view wx:if="{{photos.length < 3}}" class="photo-add" bindtap="photos">
+            <text class="photo-add-plus">+</text>
+            <text>{{picking ? '处理中…' : '添加照片'}}</text>
+          </view>
+        </view>
+      </view>
+      <button class="primary" bindtap="act" loading="{{busy}}" disabled="{{busy || picking || loading}}">提交维修反馈</button>
+    </view>
+
+    <view class="card">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <view class="section-dot"/>
+          <text class="title">工单时间线（{{order.events.length}} 条记录）</text>
+        </view>
+      </view>
+      <view class="timeline">
+        <view wx:for="{{order.events}}" wx:key="id" class="event">
+          <view class="event-dot"/>
+          <view class="event-card">
+            <view class="row-start">
+              <text class="timeline-head">{{item.label}}</text>
+              <text class="muted">{{item.actorName}}</text>
+            </view>
+            <text class="muted spaced">{{item.time}}</text>
+            <text wx:if="{{item.action === 'REASSIGN'}}" class="muted spaced">改派：{{item.oldAssigneeName}} → {{item.newAssigneeName}}</text>
+            <text wx:if="{{item.action === 'ASSIGN'}}" class="muted spaced">指派给：{{item.newAssigneeName}}</text>
+            <view wx:if="{{item.note && item.action !== 'CREATE'}}" class="event-note-box note">{{item.note}}</view>
+            <view wx:if="{{item.attachmentIds.length}}" class="photo-grid" style="margin-top:12rpx;">
+              <block wx:for="{{item.attachmentIds}}" wx:for-item="fileId" wx:key="*this">
+                <image wx:if="{{previews[fileId]}}" src="{{previews[fileId]}}" class="photo" mode="aspectFill" data-id="{{fileId}}" bindtap="preview" />
+              </block>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!form && (order.canAccept || (order.canSubmit && !stale) || order.canReview)}}" class="bottom-dock">
+      <button wx:if="{{order.canAccept}}" class="primary" data-action="ACCEPT" bindtap="act" loading="{{busy}}" disabled="{{busy || loading}}">立即接单处理</button>
+      <button wx:if="{{order.canSubmit && !stale}}" class="primary" data-action="SUBMIT" bindtap="openForm">填写维修结果并提交</button>
+      <view wx:if="{{order.canReview}}" class="dock-row">
+        <button class="danger" data-action="RETURN" bindtap="openForm" disabled="{{busy}}">退回返工</button>
+        <button class="primary" data-action="CLOSE" bindtap="act" disabled="{{busy || loading}}">确认验收结单</button>
+      </view>
+    </view>
+  </block>
+</view>

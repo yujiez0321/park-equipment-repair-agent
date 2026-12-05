@@ -1,0 +1,84 @@
+<view class="screen">
+  <view class="hero">
+    <view class="hero-badge">园区运维协同 · 移动端</view>
+    <text class="hero-title">园区设备报修</text>
+    <text class="hero-note">报修人快速提交设备故障与现场照片，维修员实时接单反馈并查询物料余量。</text>
+    <view class="hero-metrics">
+      <view class="hero-metric">
+        <text class="hero-metric-num">报修人</text>
+        <text class="hero-metric-label">报修 · 退回 · 验收</text>
+      </view>
+      <view class="hero-metric">
+        <text class="hero-metric-num">维修员</text>
+        <text class="hero-metric-label">接单 · 反馈 · 查库存</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card stack">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <view class="section-dot"/>
+        <view>
+          <text class="title">账号登录</text>
+          <text class="subtitle">输入业务账号密码进入对应工作台</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field-group">
+      <text class="field">登录账号</text>
+      <input
+        placeholder="请输入账号（如 reporter1 / tech1）"
+        value="{{username}}"
+        data-field="username"
+        bindinput="input"
+        maxlength="40"
+        confirm-type="next"
+        disabled="{{busy}}"
+      />
+    </view>
+
+    <view class="field-group">
+      <text class="field">登录密码</text>
+      <input
+        placeholder="请输入密码"
+        password
+        confirm-type="done"
+        disabled="{{busy}}"
+        value="{{password}}"
+        data-field="password"
+        bindinput="input"
+        bindconfirm="login"
+      />
+    </view>
+
+    <view wx:if="{{username === '1'}}" class="field-group">
+      <text class="field">演示登录身份</text>
+      <view class="segment-grid">
+        <view
+          wx:for="{{roles}}"
+          wx:key="value"
+          class="segment-item {{roleIndex === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="pickRole"
+        >
+          <text class="segment-name">{{item.label}}</text>
+          <text class="segment-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="error-card">
+      <text class="error-text">{{error}}</text>
+    </view>
+
+    <button class="primary" loading="{{busy}}" disabled="{{busy}}" bindtap="login">
+      {{busy ? '正在登录…' : '立即登录'}}
+    </button>
+  </view>
+
+  <view class="card">
+    <text class="muted">本机演示提示：主管端请在电脑浏览器访问工作台；移动端仅支持报修人与维修员账号登录。</text>
+  </view>
+</view>

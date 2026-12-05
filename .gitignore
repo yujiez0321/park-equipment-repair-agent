@@ -1,0 +1,18 @@
+server/target/
+admin/node_modules/
+admin/dist/
+data/
+deploy/repair.env
+miniprogram/project.private.config.json
+release/
+
+
+# Python & AI Agent
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+ai-agent/.env
+.env
+

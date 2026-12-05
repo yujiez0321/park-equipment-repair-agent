@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>园区设备报修 · 用户与维修端 H5</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(155deg, #fdf2f8 0%, #eef2ff 50%, #e0f2fe 100%);
+      --brand-grad: linear-gradient(135deg, #ec4899 0%, #6366f1 55%, #3b82f6 100%);
+      --card: rgba(255, 255, 255, 0.94);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #1e293b;
+      --muted: #64748b;
+      --shadow: 0 14px 36px rgba(99, 102, 241, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg-grad);
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 32px;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top-nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top-nav h1 {
+      margin: 0;
+      font-size: 16px;
+      background: var(--brand-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .top-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-link {
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #4338ca;
+      background: #eef2ff;
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .sub { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+    .quick-roles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .role-btn {
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .role-btn:hover { background: #eef2ff; border-color: #6366f1; transform: translateY(-1px); }
+    .role-btn strong { display: block; font-size: 14px; color: var(--text); }
+    .role-btn span { font-size: 11px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--brand-grad); color: #fff; }
+    .btn-ghost { background: #f1f5f9; color: #334155; }
+    .btn-warn { background: #fef3c7; color: #92400e; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--brand-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      color: #475569;
+      font-weight: 600;
+    }
+    .pill.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .order-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .order-item:hover { border-color: #818cf8; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .st-NEW { background: #fef3c7; color: #92400e; }
+    .st-ASSIGNED { background: #dbeafe; color: #1d4ed8; }
+    .st-REPAIRING { background: #ede9fe; color: #6d28d9; }
+    .st-REVIEW { background: #fce7f3; color: #be185d; }
+    .st-CLOSED { background: #dcfce7; color: #166534; }
+    .st-LOW { background: #fee2e2; color: #991b1b; }
+    .st-OK { background: #dcfce7; color: #166534; }
+    .toast {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .toast.err { background: #fee2e2; color: #991b1b; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .step {
+      text-align: center;
+      font-size: 11px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .step.done { background: #e0e7ff; color: #3730a3; }
+    .step.curr { background: var(--brand-grad); color: #fff; }
+    .timeline {
+      margin: 10px 0 0;
+      padding: 0 0 0 14px;
+      border-left: 2px solid #c7d2fe;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timeline li { font-size: 12px; color: #334155; }
+    .timeline small { color: var(--muted); display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .kpi strong { font-size: 20px; display: block; margin-top: 2px; }
+    .kpi.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .empty { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="top-nav">
+      <h1>园区报修 · 网页小程序端</h1>
+      <div class="top-links">
+        <a class="chip-link" href="/">AI 报修助手</a>
+        <a class="chip-link" href="http://127.0.0.1:8080/admin/" target="_blank" rel="noreferrer">主管后台 ↗</a>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- 登录视图 -->
+    <section id="loginView" class="card">
+      <h2 style="margin:0;font-size:16px;">选择身份快捷登录（直连 8080 真实后端）</h2>
+      <p class="sub">免微信开发者工具，浏览器即可体验报修人与维修员全流程，与主管后台及 AI Agent 实时互通。</p>
+      <div class="quick-roles">
+        <button class="role-btn" onclick="quickLogin('reporter1','Demo2026!')">
+          <strong>报修人甲</strong>
+          <span>reporter1 · 提交报修 / 验收结单</span>
+        </button>
+        <button class="role-btn" onclick="quickLogin('reporter2','Demo2026!')">
+          <strong>报修人乙</strong>
+          <span>reporter2 · 提交报修 / 验收结单</span>
+        </button>
+        <button class="role-btn" onclick="quickLogin('tech1','Demo2026!')">
+          <strong>维修员甲</strong>
+          <span>tech1 · 接单反馈 / 查物料库存</span>
+        </button>
+        <button class="role-btn" onclick="quickLogin('tech2','Demo2026!')">
+          <strong>维修员乙</strong>
+          <span>tech2 · 接单反馈 / 查物料库存</span>
+        </button>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0 8px;" />
+      <form id="loginForm">
+        <div class="field">
+          <label>账号（或演示快捷号 1）</label>
+          <input id="uInput" value="reporter1" required />
+        </div>
+        <div class="field">
+          <label>密码（演示口令 Demo2026! 或 1）</label>
+          <input id="pInput" type="password" value="Demo2026!" required />
+        </div>
+        <div class="field" id="demoRoleWrap">
+          <label>快捷账号 1 角色（仅账号密码均为 1 时生效）</label>
+          <select id="demoRoleSelect">
+            <option value="REPORTER">报修人</option>
+            <option value="TECH">维修员</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:14px;">登录进入</button>
+      </form>
+    </section>
+
+    <!-- 已登录工作台 -->
+    <section id="appView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card user-bar">
+        <div>
+          <strong id="userName">—</strong>
+          <div class="sub" id="userRoleLabel">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">切换账号</button>
+      </div>
+
+      <a href="/" style="text-decoration:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--brand-grad);color:#fff;box-shadow:0 10px 24px rgba(99,102,241,0.28);">
+        <div>
+          <strong style="font-size:14px;display:block;">✨ 进入 AI 智能报修助手</strong>
+          <span id="aiBannerSub" style="font-size:11px;opacity:0.92;">先做故障自助排查，再一键生成人工确认工单草稿</span>
+        </div>
+        <span style="font-size:12px;font-weight:700;background:rgba(255,255,255,0.22);padding:5px 10px;border-radius:999px;white-space:nowrap;">立即使用 →</span>
+      </a>
+
+      <div class="tabs">
+        <button id="tabMain" class="tab-btn active" onclick="switchTab('main')">工单列表</button>
+        <button id="tabSecond" class="tab-btn" onclick="switchTab('second')">新建报修</button>
+      </div>
+
+      <!-- Tab 1: 工单列表 -->
+      <div id="ordersPane" class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong id="ordersTitle" style="font-size:15px;">我的工单</strong>
+          <button class="btn btn-ghost btn-sm" onclick="loadOrders()">刷新</button>
+        </div>
+        <div class="filter-row" id="statusFilter"></div>
+        <div id="ordersList" class="list"></div>
+      </div>
+
+      <!-- Tab 2A: 报修人新建报修 -->
+      <div id="createPane" class="card hidden">
+        <h3 style="margin:0;font-size:15px;">新建设备报修（UUID 幂等提交）</h3>
+        <p class="sub">仅展示 8080 系统中处于“已启用”状态的设备（停用设备如 EQ-003 已被服务端过滤）。</p>
+        <form id="createForm">
+          <div class="field">
+            <label>选择故障设备</label>
+            <select id="deviceSelect" required></select>
+          </div>
+          <div class="field">
+            <label>故障描述（1~500 字）</label>
+            <textarea id="descInput" placeholder="请描述故障现象、发生位置和已排查情况..." required></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" id="createSubmitBtn" style="width:100%;margin-top:14px;">提交报修工单</button>
+        </form>
+      </div>
+
+      <!-- Tab 2B: 维修员查物料库存 -->
+      <div id="materialsPane" class="card hidden">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong style="font-size:15px;">物料库存查询</strong>
+          <button class="btn btn-ghost btn-sm" onclick="loadMaterials()">刷新</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><span class="sub">物料总数</span><strong id="matTotal">0</strong></div>
+          <div class="kpi warn"><span class="sub">低库存预警</span><strong id="matLow">0</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="matSearch" placeholder="按编号 / 名称 / 存放位置检索" />
+          <button class="btn btn-primary btn-sm" onclick="loadMaterials()">查</button>
+        </div>
+        <div id="materialsList" class="list"></div>
+      </div>
+
+      <!-- 工单详情面板 -->
+      <div id="detailPane" class="card hidden">
+        <div class="row-between">
+          <strong id="detailOrderNo" style="font-size:14px;">—</strong>
+          <button class="btn btn-ghost btn-sm" onclick="closeDetail()">返回列表</button>
+        </div>
+        <div id="detailBody" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STATE_LABEL = { NEW: '待派单', ASSIGNED: '待接单', REPAIRING: '维修中', REVIEW: '待验收', CLOSED: '已关闭' };
+    const ACTION_LABEL = { CREATE: '提交报修', ASSIGN: '主管派单', REASSIGN: '主管改派', ACCEPT: '维修员接单', SUBMIT: '提交维修反馈', RETURN: '退回返工', CLOSE: '验收结单' };
+
+    let session = JSON.parse(localStorage.getItem('park_mobile_session') || 'null');
+    let currentStatus = '';
+    let currentTab = 'main';
+    let activeOrder = null;
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast' + (isErr ? ' err' : '');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function genUuid() {
+      if (crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    async function api(path, { method = 'GET', body } = {}) {
+      const headers = {};
+      if (session?.token) headers['Authorization'] = 'Bearer ' + session.token;
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      const res = await fetch('/park-api' + path, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) { logout(true); }
+        throw new Error(data.message || data.detail || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function quickLogin(username, password, demoRole) {
+      try {
+        const res = await api('/sessions', {
+          method: 'POST',
+          body: { username, password, clientType: 'MINI', demoRole }
+        });
+        session = res;
+        localStorage.setItem('park_mobile_session', JSON.stringify(session));
+        showToast(`登录成功：${res.displayName}（${res.role === 'REPORTER' ? '报修人' : '维修员'}）`);
+        renderShell();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function logout(silent = false) {
+      if (session?.token && !silent) {
+        fetch('/park-api/sessions/current', { method: 'DELETE', headers: { Authorization: 'Bearer ' + session.token } }).catch(() => {});
+      }
+      session = null;
+      activeOrder = null;
+      localStorage.removeItem('park_mobile_session');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+    }
+
+    function renderStatusFilter() {
+      const wrap = document.getElementById('statusFilter');
+      const items = [['', '全部'], ['NEW', '待派单'], ['ASSIGNED', '待接单'], ['REPAIRING', '维修中'], ['REVIEW', '待验收'], ['CLOSED', '已关闭']];
+      wrap.innerHTML = items.map(([k, v]) =>
+        `<button class="pill ${currentStatus === k ? 'active' : ''}" onclick="setStatusFilter('${k}')">${v}</button>`
+      ).join('');
+    }
+
+    function setStatusFilter(st) {
+      currentStatus = st;
+      renderStatusFilter();
+      loadOrders();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      activeOrder = null;
+      document.getElementById('detailPane').classList.add('hidden');
+      document.getElementById('tabMain').classList.toggle('active', tab === 'main');
+      document.getElementById('tabSecond').classList.toggle('active', tab === 'second');
+      document.getElementById('ordersPane').classList.toggle('hidden', tab !== 'main');
+      const isReporter = session?.role === 'REPORTER';
+      document.getElementById('createPane').classList.toggle('hidden', !(tab === 'second' && isReporter));
+      document.getElementById('materialsPane').classList.toggle('hidden', !(tab === 'second' && !isReporter));
+      if (tab === 'main') loadOrders();
+      if (tab === 'second' && isReporter) loadDevices();
+      if (tab === 'second' && !isReporter) loadMaterials();
+    }
+
+    async function loadDevices() {
+      try {
+        const list = await api('/equipment');
+        const sel = document.getElementById('deviceSelect');
+        if (!list.length) {
+          sel.innerHTML = '<option value="">暂无可用设备</option>';
+          return;
+        }
+        sel.innerHTML = list.map(d =>
+          `<option value="${d.id}">${d.code} · ${d.name}（${d.building}${d.floor}层）</option>`
+        ).join('');
+      } catch (e) {
+        showToast('加载设备失败：' + e.message, true);
+      }
+    }
+
+    async function loadOrders() {
+      const box = document.getElementById('ordersList');
+      box.innerHTML = '<div class="empty">加载中...</div>';
+      try {
+        const q = new URLSearchParams({ page: '1', size: '50' });
+        if (currentStatus) q.set('status', currentStatus);
+        const data = await api('/orders?' + q.toString());
+        const items = data.items || [];
+        if (!items.length) {
+          box.innerHTML = '<div class="empty">暂无工单记录</div>';
+          return;
+        }
+        box.innerHTML = items.map(o => `
+          <div class="order-item" onclick="openDetail(${o.id})">
+            <div class="row-between">
+              <strong>${o.equipmentCode} · ${o.equipmentName}</strong>
+              <span class="badge st-${o.status}">${STATE_LABEL[o.status] || o.status}</span>
+            </div>
+            <div style="font-size:13px;margin:6px 0;color:#334155;">${escapeHtml(o.description)}</div>
+            <div class="row-between" style="font-size:11px;color:#64748b;">
+              <span>${o.orderNo}</span>
+              <span>维修员：${o.assigneeName || '待派单'}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.innerHTML = `<div class="empty">加载失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    async function loadMaterials() {
+      const box = document.getElementById('materialsList');
+      const kw = document.getElementById('matSearch').value.trim();
+      box.innerHTML = '<div class="empty">加载中...</div>';
+      try {
+        const items = await api('/materials' + (kw ? '?keyword=' + encodeURIComponent(kw) : ''));
+        const lowCount = items.filter(m => m.quantity <= m.minimumQuantity).length;
+        document.getElementById('matTotal').textContent = items.length;
+        document.getElementById('matLow').textContent = lowCount;
+        if (!items.length) {
+          box.innerHTML = '<div class="empty">暂无匹配物料</div>';
+          return;
+        }
+        box.innerHTML = items.map(m => {
+          const isLow = m.quantity <= m.minimumQuantity;
+          return `
+            <div class="order-item" style="cursor:default;">
+              <div class="row-between">
+                <strong>${escapeHtml(m.code)} · ${escapeHtml(m.name)}</strong>
+                <span class="badge ${isLow ? 'st-LOW' : 'st-OK'}">${isLow ? '低库存预警' : '库存正常'}</span>
+              </div>
+              <div class="sub" style="margin-top:6px;">
+                余量：<strong>${m.quantity} ${escapeHtml(m.unit)}</strong>（预警线 ${m.minimumQuantity} ${escapeHtml(m.unit)}）<br/>
+                位置：${escapeHtml(m.location)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = `<div class="empty">查询失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    async function openDetail(orderId) {
+      try {
+        const order = await api('/orders/' + orderId);
+        activeOrder = order;
+        document.getElementById('ordersPane').classList.add('hidden');
+        document.getElementById('createPane').classList.add('hidden');
+        document.getElementById('materialsPane').classList.add('hidden');
+        document.getElementById('detailPane').classList.remove('hidden');
+        document.getElementById('detailOrderNo').textContent = order.orderNo;
+
+        const stepIdx = { NEW: 0, ASSIGNED: 1, REPAIRING: 2, REVIEW: 3, CLOSED: 4 }[order.status] ?? 0;
+        const stepNames = ['已建单', '已派单', '维修中', '验收结单'];
+        const stepsHtml = stepNames.map((name, i) => {
+          const cls = stepIdx > i ? 'done' : (stepIdx === i ? 'curr' : '');
+          return `<div class="step ${cls}">${name}</div>`;
+        }).join('');
+
+        const actions = order.allowedActions || [];
+        let actionHtml = '';
+        if (actions.includes('ACCEPT')) {
+          actionHtml += `<button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="doAction('ACCEPT')">确认接单并开始维修</button>`;
+        }
+        if (actions.includes('SUBMIT')) {
+          actionHtml += `
+            <div class="field">
+              <label>维修结果反馈（必填）</label>
+              <textarea id="repairResultInput" placeholder="例如：已更换 T8 LED 灯管并复测正常"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="doAction('SUBMIT')">提交维修结果（待验收）</button>
+          `;
+        }
+        if (actions.includes('CLOSE') || actions.includes('RETURN')) {
+          actionHtml += `
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="doAction('CLOSE')">确认验收结单</button>
+              <button class="btn btn-warn" style="flex:1;" onclick="toggleReturnBox()">退回返工</button>
+            </div>
+            <div id="returnBox" class="hidden">
+              <div class="field">
+                <label>退回返工原因（必填）</label>
+                <textarea id="returnReasonInput" placeholder="请说明复测未通过的原因..."></textarea>
+              </div>
+              <button class="btn btn-warn" style="width:100%;margin-top:8px;" onclick="doAction('RETURN')">确认退回维修员</button>
+            </div>
+          `;
+        }
+
+        const timelineHtml = (order.events || []).map(ev => `
+          <li>
+            <strong>${ACTION_LABEL[ev.action] || ev.action}</strong> · ${escapeHtml(ev.actorName || '')}
+            ${ev.note ? `<div style="margin-top:2px;">${escapeHtml(ev.note)}</div>` : ''}
+            <small>${new Date(ev.createdAt).toLocaleString('zh-CN')}</small>
+          </li>
+        `).join('');
+
+        document.getElementById('detailBody').innerHTML = `
+          <div class="row-between">
+            <strong>${escapeHtml(order.equipmentCode)} · ${escapeHtml(order.equipmentName)}</strong>
+            <span class="badge st-${order.status}">${STATE_LABEL[order.status] || order.status}</span>
+          </div>
+          <div class="sub">${escapeHtml(order.building || '')} ${escapeHtml(order.floor || '')}层 · 报修人：${escapeHtml(order.reporterName || '')} · 维修员：${escapeHtml(order.assigneeName || '待派单')}</div>
+          <div class="steps">${stepsHtml}</div>
+          <div style="background:#f8fafc;border-radius:10px;padding:10px;font-size:13px;">${escapeHtml(order.description)}</div>
+          ${actionHtml}
+          <h4 style="margin:14px 0 6px;font-size:13px;">流转时间线</h4>
+          <ul class="timeline">${timelineHtml}</ul>
+        `;
+      } catch (e) {
+        showToast('读取详情失败：' + e.message, true);
+      }
+    }
+
+    function toggleReturnBox() {
+      document.getElementById('returnBox').classList.toggle('hidden');
+    }
+
+    async function doAction(action) {
+      if (!activeOrder) return;
+      const body = { action, version: activeOrder.version };
+      if (action === 'SUBMIT') {
+        const val = (document.getElementById('repairResultInput')?.value || '').trim();
+        if (!val) return showToast('请填写维修结果反馈', true);
+        body.result = val;
+      }
+      if (action === 'RETURN') {
+        const val = (document.getElementById('returnReasonInput')?.value || '').trim();
+        if (!val) return showToast('请填写退回返工原因', true);
+        body.reason = val;
+      }
+      try {
+        await api(`/orders/${activeOrder.id}/actions`, { method: 'POST', body });
+        showToast('操作成功：' + (ACTION_LABEL[action] || action));
+        await openDetail(activeOrder.id);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function closeDetail() {
+      activeOrder = null;
+      switchTab('main');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderShell() {
+      if (!session) {
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('appView').classList.add('hidden');
+        return;
+      }
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      const isReporter = session.role === 'REPORTER';
+      document.getElementById('userName').textContent = `${session.displayName}（${session.account}）`;
+      document.getElementById('userRoleLabel').textContent = isReporter ? '当前角色：报修人（用户端）' : '当前角色：维修员（维修端）';
+      document.getElementById('tabMain').textContent = isReporter ? '我的报修' : '我的任务';
+      document.getElementById('tabSecond').textContent = isReporter ? '新建报修' : '物料库存';
+      document.getElementById('ordersTitle').textContent = isReporter ? '我的报修工单' : '指派给我的维修任务';
+      document.getElementById('aiBannerSub').textContent = isReporter
+        ? '先做故障自助排查，排查无效再一键生成人工确认工单草稿'
+        : '快速检索园区设备排障知识库，查询备件余量与低库存预警';
+      renderStatusFilter();
+      switchTab('main');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('uInput').value.trim();
+      const p = document.getElementById('pInput').value;
+      const role = document.getElementById('demoRoleSelect').value;
+      quickLogin(u, p, u === '1' && p === '1' ? role : undefined);
+    });
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('createSubmitBtn');
+      const equipmentId = Number(document.getElementById('deviceSelect').value);
+      const description = document.getElementById('descInput').value.trim();
+      if (!equipmentId || !description) return;
+      btn.disabled = true;
+      try {
+        const order = await api('/orders', {
+          method: 'POST',
+          body: { equipmentId, description, attachmentIds: [], requestId: genUuid() }
+        });
+        document.getElementById('descInput').value = '';
+        showToast(`报修成功：${order.orderNo}`);
+        await openDetail(order.id);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    renderShell();
+  </script>
+</body>
+</html>

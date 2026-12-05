@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>园区设备报修 AI Agent</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 48%, #e0f2fe 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #3b82f6;
+      --primary-grad: linear-gradient(135deg, #ec4899 0%, #6366f1 55%, #3b82f6 100%);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --block-bg: #fee2e2;
+      --block-text: #991b1b;
+      --shadow: 0 14px 36px rgba(59, 130, 246, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg-grad);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: calc(100vh - 40px);
+    }
+    .header {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-text); border-color: #bbf7d0; }
+    .pill.err { background: var(--block-bg); color: var(--block-text); border-color: #fecaca; }
+    select.mode-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    a.admin-link {
+      font-size: 12px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+    }
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quick-btn {
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      background: rgba(255, 255, 255, 0.85);
+      color: #334155;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .quick-btn:hover {
+      background: #eef2ff;
+      border-color: #6366f1;
+      color: #312e81;
+      transform: translateY(-1px);
+    }
+    .chat-box {
+      flex: 1;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 86%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: var(--primary-grad);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant .bubble {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .trace-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .trace-tag.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .trace-tag.blocked { background: var(--block-bg); color: var(--block-text); }
+    .trace-tag.error { background: var(--warn-bg); color: var(--warn-text); }
+    .trace-tag.rag { background: #e0e7ff; color: #3730a3; }
+    details.rag-detail {
+      width: 100%;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+    details.rag-detail summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+    }
+    .draft-card {
+      width: 100%;
+      min-width: 320px;
+      max-width: 600px;
+      background: #ffffff;
+      border: 1.5px solid #a5b4fc;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .draft-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .draft-title { font-weight: 700; font-size: 14px; color: #312e81; }
+    .draft-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .draft-badge.confirmed { background: #dcfce7; color: #166534; }
+    .draft-badge.cancelled { background: #f1f5f9; color: #64748b; }
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .draft-grid code {
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .draft-desc {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 54px;
+    }
+    .draft-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary-grad); color: #fff; }
+    .btn-ghost { background: #f1f5f9; color: #334155; }
+    .btn-outline { background: #fff; border: 1px solid #6366f1; color: #4338ca; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .draft-result {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .draft-result.err {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    .composer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .composer input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .send-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 18px;
+      background: var(--primary-grad);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .send-btn:disabled { opacity: 0.55; cursor: wait; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="title-group">
+        <h1>园区设备报修 AI Agent</h1>
+        <p>RAG 故障知识库先排查 · Function Calling 对接 8080 · HITL 人工确认写库 · UUID 幂等防重</p>
+      </div>
+      <div class="status-bar">
+        <span id="backendPill" class="pill">检测 8080 服务...</span>
+        <select id="modeSelect" class="mode-select" title="切换运行模式">
+          <option value="mock">模式: 离线规则+Mock</option>
+          <option value="openai">模式: OpenAI 兼容 API</option>
+        </select>
+        <a class="admin-link" href="/mobile" target="_blank" rel="noreferrer">用户/维修端 H5 ↗</a>
+        <a class="admin-link" href="http://127.0.0.1:8080/admin/" target="_blank" rel="noreferrer">打开主管后台 ↗</a>
+      </div>
+    </header>
+
+    <div class="quick-prompts">
+      <button class="quick-btn" data-q="综合楼1楼大厅照明一直闪烁，怎么先排查？">1. RAG 自助排查（大厅照明）</button>
+      <button class="quick-btn" data-q="已经按步骤排查过了还是闪烁，请帮我为 EQ-001 建单报修">2. 生成工单草稿（EQ-001）</button>
+      <button class="quick-btn" data-q="请帮我报修 EQ-003 旧会议室空调，不制冷了">3. 停用设备拦截（EQ-003）</button>
+      <button class="quick-btn" data-q="查一下当前维修物料库存、存放位置和低库存预警情况">4. 物料库存与预警查询</button>
+    </div>
+
+    <main id="chatBox" class="chat-box"></main>
+
+    <form id="composer" class="composer">
+      <input id="msgInput" type="text" placeholder="描述设备故障（如：EQ-001 大厅照明闪烁）或询问物料库存..." autocomplete="off" />
+      <button id="sendBtn" class="send-btn" type="submit">发送</button>
+    </form>
+  </div>
+
+  <script>
+    const sessionId = 'web-' + Math.random().toString(36).slice(2, 10);
+    const history = [];
+    const chatBox = document.getElementById('chatBox');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const modeSelect = document.getElementById('modeSelect');
+    const backendPill = document.getElementById('backendPill');
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        modeSelect.value = data.llm_mode || 'mock';
+        if (data.backend_connected) {
+          backendPill.className = 'pill ok';
+          backendPill.textContent = `8080 已联调 · KB ${data.kb_chunks} 篇`;
+        } else {
+          backendPill.className = 'pill err';
+          backendPill.textContent = '8080 未连接（请先启动 Java 后端）';
+        }
+      } catch {
+        backendPill.className = 'pill err';
+        backendPill.textContent = 'Agent 状态异常';
+      }
+    }
+
+    function formatSimpleMarkdown(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function appendUserMessage(text) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg user';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderDraftCard(draft) {
+      const card = document.createElement('div');
+      card.className = 'draft-card';
+
+      const head = document.createElement('div');
+      head.className = 'draft-head';
+      head.innerHTML = `<span class="draft-title">📋 报修工单草稿（Human-in-the-Loop）</span><span class="draft-badge" id="badge-${draft.draft_id}">待人工确认 · 未写库</span>`;
+      card.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'draft-grid';
+      grid.innerHTML = `
+        <div><strong>设备：</strong>${draft.equipment_code} ${draft.equipment_name}</div>
+        <div><strong>位置：</strong>${draft.building} ${draft.floor}层</div>
+        <div><strong>草稿号：</strong><code>${draft.draft_id}</code></div>
+        <div><strong>幂等 UUID：</strong><code>${draft.request_id}</code></div>
+      `;
+      card.appendChild(grid);
+
+      if (draft.suggested_materials && draft.suggested_materials.length) {
+        const m = draft.suggested_materials[0];
+        const matInfo = document.createElement('div');
+        matInfo.style.fontSize = '12px';
+        matInfo.style.color = m.lowStock ? '#92400e' : '#475569';
+        matInfo.textContent = `参考备件：${m.name}（余量 ${m.quantity} ${m.unit}，位置 ${m.location}${m.lowStock ? ' · 低库存预警' : ''}）`;
+        card.appendChild(matInfo);
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.className = 'draft-desc';
+      textarea.value = draft.description;
+      card.appendChild(textarea);
+
+      const actions = document.createElement('div');
+      actions.className = 'draft-actions';
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = 'btn btn-primary';
+      confirmBtn.type = 'button';
+      confirmBtn.textContent = '确认提交工单（写入 8080）';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn btn-ghost';
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = '取消草稿';
+
+      const replayBtn = document.createElement('button');
+      replayBtn.className = 'btn btn-outline';
+      replayBtn.type = 'button';
+      replayBtn.textContent = '模拟重复提交（验证幂等防重）';
+      replayBtn.style.display = 'none';
+
+      const resultBox = document.createElement('div');
+      resultBox.style.display = 'none';
+
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/agent/drafts/${draft.draft_id}/confirm`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description_override: textarea.value })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || '提交失败');
+          const badge = card.querySelector(`#badge-${draft.draft_id}`);
+          badge.className = 'draft-badge confirmed';
+          badge.textContent = `已落库 · ${data.draft.order_no}`;
+          textarea.disabled = true;
+          cancelBtn.style.display = 'none';
+          confirmBtn.style.display = 'none';
+          replayBtn.style.display = 'inline-block';
+          resultBox.style.display = 'block';
+          resultBox.className = 'draft-result';
+          resultBox.textContent = `✅ ${data.message}（状态：${data.order.status}）`;
+        } catch (e) {
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
+          resultBox.style.display = 'block';
+          resultBox.className = 'draft-result err';
+          resultBox.textContent = `❌ ${e.message}`;
+        }
+      };
+
+      replayBtn.onclick = async () => {
+        replayBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/agent/drafts/${draft.draft_id}/confirm?replay_backend=true`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || '重放失败');
+          resultBox.style.display = 'block';
+          resultBox.className = 'draft-result';
+          resultBox.textContent = `🛡️ ${data.message}`;
+        } catch (e) {
+          resultBox.style.display = 'block';
+          resultBox.className = 'draft-result err';
+          resultBox.textContent = `❌ ${e.message}`;
+        } finally {
+          replayBtn.disabled = false;
+        }
+      };
+
+      cancelBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/agent/drafts/${draft.draft_id}/cancel`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || '取消失败');
+          const badge = card.querySelector(`#badge-${draft.draft_id}`);
+          badge.className = 'draft-badge cancelled';
+          badge.textContent = '已取消 · 未写库';
+          textarea.disabled = true;
+          confirmBtn.style.display = 'none';
+          cancelBtn.style.display = 'none';
+          resultBox.style.display = 'block';
+          resultBox.className = 'draft-result';
+          resultBox.textContent = `ℹ️ ${data.message}`;
+        } catch (e) {
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
+        }
+      };
+
+      actions.append(confirmBtn, cancelBtn, replayBtn);
+      card.append(actions, resultBox);
+      return card;
+    }
+
+    function appendAssistantMessage(data) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg assistant';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = formatSimpleMarkdown(data.reply);
+      wrap.appendChild(bubble);
+
+      if ((data.rag_hits && data.rag_hits.length) || (data.tool_traces && data.tool_traces.length)) {
+        const metaRow = document.createElement('div');
+        metaRow.className = 'meta-row';
+        for (const hit of data.rag_hits || []) {
+          const tag = document.createElement('span');
+          tag.className = 'trace-tag rag';
+          tag.textContent = `RAG · ${hit.doc_id} (${hit.score})`;
+          metaRow.appendChild(tag);
+        }
+        for (const tr of data.tool_traces || []) {
+          const tag = document.createElement('span');
+          tag.className = `trace-tag ${tr.status}`;
+          tag.textContent = `Tool · ${tr.tool_name}: ${tr.summary}`;
+          metaRow.appendChild(tag);
+        }
+        wrap.appendChild(metaRow);
+      }
+
+      if (data.rag_hits && data.rag_hits.length) {
+        const details = document.createElement('details');
+        details.className = 'rag-detail';
+        const summary = document.createElement('summary');
+        summary.textContent = `查看命中的故障知识库依据（${data.rag_hits.length} 条）`;
+        details.appendChild(summary);
+        for (const hit of data.rag_hits) {
+          const pre = document.createElement('pre');
+          pre.style.whiteSpace = 'pre-wrap';
+          pre.style.margin = '6px 0';
+          pre.textContent = `[${hit.doc_id}] ${hit.title}\n${hit.content}`;
+          details.appendChild(pre);
+        }
+        wrap.appendChild(details);
+      }
+
+      if (data.draft) {
+        wrap.appendChild(renderDraftCard(data.draft));
+      }
+
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendQuery(text) {
+      const q = text.trim();
+      if (!q) return;
+      appendUserMessage(q);
+      msgInput.value = '';
+      sendBtn.disabled = true;
+      try {
+        const res = await fetch('/api/agent/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: q,
+            session_id: sessionId,
+            history: history.slice(-8),
+            mode_override: modeSelect.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || '请求失败');
+        history.push({ role: 'user', content: q });
+        history.push({ role: 'assistant', content: data.reply });
+        appendAssistantMessage(data);
+      } catch (err) {
+        appendAssistantMessage({
+          reply: `请求处理失败：${err.message}`,
+          rag_hits: [],
+          tool_traces: []
+        });
+      } finally {
+        sendBtn.disabled = false;
+        msgInput.focus();
+      }
+    }
+
+    document.getElementById('composer').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendQuery(msgInput.value);
+    });
+
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => sendQuery(btn.dataset.q));
+    });
+
+    appendAssistantMessage({
+      reply: '欢迎使用**园区设备报修 AI Agent**。您可以先点击上方快捷场景，或直接输入设备故障（例如：`EQ-001 大厅照明闪烁怎么办？`）。',
+      rag_hits: [],
+      tool_traces: []
+    });
+    refreshHealth();
+  </script>
+</body>
+</html>

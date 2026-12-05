@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>园区报修 · 离线演示</title>
+<style>
+:root{font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#eef3f1;color:#18312d;--green:#176856;--dark:#113e36;--line:#dae6e0;--muted:#526a63}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;background:#eaf2ee;color:#214c40;padding:9px 14px;font-weight:650}button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #268574;outline-offset:3px}button:disabled{opacity:.55;cursor:default}.primary{background:var(--green);color:#fff}.danger{background:#fce9e4;color:#8a382f}.quiet{background:transparent;padding:7px;color:var(--green)}.shell{min-height:100vh;display:grid;grid-template-columns:225px minmax(0,1fr)}.nav{background:var(--dark);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:23px}.brand{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:750}.mark{background:#a8eed7;color:#174438;border-radius:10px;width:38px;height:38px;display:grid;place-items:center}.nav small{color:#b7d7cd}.nav label{color:#cbe4dd}.nav select{background:#255448;color:white;border-color:#507d70;width:100%}.nav button{display:block;width:100%;text-align:left;color:#e0efe8;background:transparent;margin:3px 0}.nav button.selected,.nav button:hover{background:#2b5b50}.nav .reset{margin-top:auto;color:#c4e1d8}.stage{padding:clamp(18px,4.5vw,56px);max-width:1450px;width:100%;margin:auto;margin-top:0}.headline{background:linear-gradient(110deg,#17473d,#216d59);color:white;padding:clamp(20px,4vw,37px);border-radius:17px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:21px}.headline h1{font-size:clamp(24px,4vw,38px);line-height:1.2;margin-bottom:7px}.headline p{color:#d5ebe3}.headline button{background:#d9f3e8;color:#133f34;white-space:nowrap}.panel,.metric{background:white;border:1px solid var(--line);border-radius:13px;margin-bottom:14px}.panel.pad,.metric{padding:19px}.bar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:14px;border-bottom:1px solid var(--line)}label{display:grid;gap:5px;font-weight:650;font-size:.88rem}input,select,textarea{border:1px solid #bdd0c7;border-radius:8px;padding:8px 10px;min-height:39px;background:#fff;color:inherit;min-width:0}textarea{width:100%;min-height:96px;resize:vertical}.form{display:grid;gap:13px}.form button{justify-self:start}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sheet{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px;text-align:left}th,td{padding:12px 14px;border-bottom:1px solid #e7eeea;vertical-align:middle}tr:last-child td{border:0}th{background:#f7faf8;color:var(--muted);font-size:.82rem}small,.muted{color:var(--muted)}td small{display:block}.badge{font-size:12px;padding:4px 8px;border-radius:20px;white-space:nowrap;font-weight:750;background:#e0efea;color:#246250}.NEW{background:#fff0d8;color:#80541d}.ASSIGNED{background:#e8efff;color:#395493}.REVIEW{background:#f1e8fa;color:#693c87}.CLOSED{background:#e4eee1;color:#386139}.empty{text-align:center;color:var(--muted);padding:32px}.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.photos img{object-fit:cover;width:80px;height:65px;border-radius:7px;cursor:zoom-in}.timeline{list-style:none;padding:0 0 0 13px;border-left:2px solid #cfe3d9;margin-left:5px}.timeline li{padding:0 0 15px 9px;position:relative}.timeline li:before{content:"";position:absolute;left:-19px;top:7px;background:#227461;width:10px;height:10px;border-radius:50%}.note{white-space:pre-wrap;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric strong{display:block;color:var(--dark);font-size:28px;margin:7px 0}dialog{border:1px solid var(--line);border-radius:15px;width:min(720px,calc(100% - 24px));padding:20px;color:inherit;max-height:90dvh}dialog::backdrop{background:#102d28ab}dialog header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:13px}dialog h3{margin:12px 0 4px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.message{padding:10px 12px;margin:0 0 12px;background:#def4e9;color:#175a46;border-radius:8px}.message.warn{background:#fff1d9;color:#775015}.error{color:#8b3026;background:#fcece9;padding:8px;border-radius:8px}.lightbox{max-width:100%;max-height:75dvh;display:block;margin:auto}code{overflow-wrap:anywhere}
+@media(max-width:750px){.shell{display:block}.nav{gap:8px;padding:13px}.nav nav{display:flex;overflow:auto}.nav nav button{width:auto;white-space:nowrap}.nav .reset{width:auto;align-self:start}.stage{padding:13px}.headline{align-items:flex-start}.cards{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+</style></head>
+<body><div class="shell"><aside class="nav"><div class="brand"><span class="mark">修</span> 园区报修</div><small>离线原型 · 课程设计</small><label>当前演示身份<select id="identity" aria-label="当前演示身份"></select></label><nav id="nav" aria-label="功能导航"></nav><button id="reset" class="reset">恢复初始演示数据</button></aside><main class="stage" id="main"></main></div>
+<dialog id="detail" aria-label="详情与操作"></dialog><dialog id="image" aria-label="图片预览"></dialog>
+<script>
+'use strict';
+const STATE={NEW:'待派单',ASSIGNED:'待接单',REPAIRING:'维修中',REVIEW:'待验收',CLOSED:'已关闭'};
+const ACTION={CREATE:'提交报修',ASSIGN:'派单',REASSIGN:'改派',ACCEPT:'接单',SUBMIT:'维修反馈',RETURN:'退回返工',CLOSE:'验收结单'};
+const ROLE={S:'主管',R:'报修人',T:'维修员'};
+const KEY='park-repair-prototype-v1';
+const $=id=>document.getElementById(id);
+const clean=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDay=time=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date(time));
+const fmt=time=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(new Date(time));
+const badge=state=>'<span class="badge '+state+'">'+STATE[state]+'</span>';
+const closeButton='<button type="button" data-act="dismiss">关闭</button>';
+let persistence=true, message='', filters={status:'',search:'',start:localDay(Date.now()).slice(0,8)+'01',end:localDay(Date.now())};
+function seed(){
+  const t=Date.now();
+  const users=[{id:1,name:'园区主管',role:'S',enabled:true},{id:2,name:'报修人甲',role:'R',enabled:true},{id:3,name:'报修人乙',role:'R',enabled:true},{id:4,name:'维修员甲',role:'T',enabled:true},{id:5,name:'维修员乙',role:'T',enabled:true}];
+  const devices=[{id:1,code:'EQ-001',name:'大厅照明',category:'照明',building:'综合楼',floor:'1',enabled:true},{id:2,code:'EQ-002',name:'地下室排风机',category:'通风',building:'综合楼',floor:'B1',enabled:true},{id:3,code:'EQ-003',name:'旧会议室空调',category:'空调',building:'教学楼',floor:'3',enabled:false}];
+  const orders=[
+    {id:1,device:1,reporter:2,tech:null,status:'NEW',desc:'大厅入口的照明灯持续闪烁。',created:t-28*3600000,events:[{action:'CREATE',by:2,time:t-28*3600000}]},
+    {id:2,device:2,reporter:3,tech:5,status:'CLOSED',desc:'负一楼排风机有异响。',created:t-3*3600000,closed:t-30*60000,events:[{action:'CREATE',by:3,time:t-3*3600000},{action:'ASSIGN',by:1,time:t-2.8*3600000,text:'指派给维修员乙'},{action:'ACCEPT',by:5,time:t-2.6*3600000},{action:'SUBMIT',by:5,time:t-0.6*3600000,text:'清理风叶，复测运行正常。'},{action:'CLOSE',by:3,time:t-30*60000}]}
+  ];
+  return {users,devices,orders};
+}
+let db=seed();
+try { const stored=JSON.parse(localStorage.getItem(KEY)||'null'); if (stored?.users && stored?.devices && stored?.orders) db=stored; }
+catch { persistence=false; }
+let actorId=1, tab='orders', historyId=null;
+const actor=()=>db.users.find(item=>item.id===actorId);
+const device=id=>db.devices.find(item=>item.id===id);
+const person=id=>db.users.find(item=>item.id===id)?.name||'—';
+const orderNo=id=>'WO-'+String(id).padStart(6,'0');
+const next=rows=>Math.max(0,...rows.map(item=>item.id))+1;
+const visible=o=>actor().role==='S'||(actor().role==='R'&&o.reporter===actorId)||(actor().role==='T'&&o.tech===actorId);
+function allowed(o){
+  if(!visible(o)) return [];
+  if(actor().role==='S') return o.status==='NEW'?['ASSIGN']:o.status==='ASSIGNED'?['REASSIGN']:[];
+  if(actor().role==='T') return o.status==='ASSIGNED'?['ACCEPT']:o.status==='REPAIRING'?['SUBMIT']:[];
+  return o.status==='REVIEW'?['CLOSE','RETURN']:[];
+}
+function persist(){
+  try { localStorage.setItem(KEY,JSON.stringify(db)); persistence=true; } catch { persistence=false; }
+}
+function show(text){message=text;render();}
+function heading(title,sub,button=''){return '<header class="headline"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+button+'</header>';}
+function button(label,action,id='',style=''){return '<button type="button" class="'+style+'" data-act="'+action+'" data-id="'+clean(id)+'">'+label+'</button>';}
+function render(){
+  const a=actor();
+  $('identity').innerHTML=db.users.filter(user=>user.enabled).map(user=>'<option value="'+user.id+'"'+(user.id===actorId?' selected':'')+'>'+clean(user.name)+' · '+ROLE[user.role]+'</option>').join('');
+  const tabs=a.role==='S'?{orders:'工单管理',devices:'设备台账',users:'账号管理',stats:'工单统计'}:{orders:a.role==='R'?'我的报修':'我的任务'};
+  $('nav').innerHTML=Object.entries(tabs).map(([key,label])=>button(label,'nav',key,tab===key?'selected':'')).join('');
+  const content=tab==='devices'?devicesView():tab==='users'?usersView():tab==='stats'?statsView():ordersView();
+  $('main').innerHTML=(persistence?'':'<p class="message warn">浏览器暂时无法保存演示数据，关闭或刷新此页后可能丢失本次更改。</p>')+
+    (message?'<p class="message" role="status">'+clean(message)+'</p>':'')+content;
+}
+function table(headers,rows,empty){
+  if(!rows.length) return '<p class="empty">'+empty+'</p>';
+  return '<div class="sheet"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function ordersView(){
+  const role=actor().role;
+  const rows=db.orders.filter(visible).filter(o=>(!historyId||o.device===historyId)&&(!filters.status||o.status===filters.status)).sort((a,b)=>b.created-a.created);
+  const title=historyId?'设备维修历史':role==='S'?'工单管理':role==='R'?'我的报修':'我的任务';
+  const sub=historyId?clean(device(historyId).code+' · '+device(historyId).name):role==='S'?'查看工单状态、安排维修并核对处理记录。':role==='R'?'提交设备故障，查看进度并验收。':'接收主管指派的任务并反馈维修结果。';
+  const options=Object.entries(STATE).map(([k,v])=>'<option value="'+k+'"'+(filters.status===k?' selected':'')+'>'+v+'</option>').join('');
+  return heading(title,sub,historyId?button('返回设备台账','nav','devices'):role==='R'?button('新建报修','create'):'')+
+    '<section class="panel"><div class="bar"><label>工单状态<select id="stateFilter"><option value="">全部状态</option>'+options+'</select></label><span class="muted">共 '+rows.length+' 单</span></div>'+
+    table(['设备和编号','状态','报修人','维修员','报修时间','操作'],rows.map(o=>[
+      '<b>'+clean(device(o.device).name)+'</b><small>'+orderNo(o.id)+'</small>',badge(o.status),clean(person(o.reporter)),clean(person(o.tech)),fmt(o.created),button('查看','open',o.id,'quiet')
+    ]),'暂无符合条件的工单')+'</section>';
+}
+function devicesView(){
+  const q=filters.search.toLowerCase();
+  const rows=db.devices.filter(d=>(d.code+' '+d.name).toLowerCase().includes(q));
+  return heading('设备台账','维护设备编号、类别和位置，查看单台设备的历史工单。',button('新增设备','device'))+
+    '<section class="panel"><form class="bar" id="searchForm"><label>设备搜索<input name="search" value="'+clean(filters.search)+'" placeholder="设备名称或编号"></label><button>搜索</button></form>'+
+    table(['编号','设备名称','类别','位置','状态','操作'],rows.map(d=>[
+      clean(d.code),clean(d.name),clean(d.category),clean(d.building+' · '+d.floor),d.enabled?'启用':'停用',button('编辑','device',d.id,'quiet')+button('历史工单','history',d.id,'quiet')
+    ]),'未找到设备')+'</section>';
+}
+function usersView(){
+  const rows=db.users.filter(x=>x.role!=='S');
+  return heading('账号管理','维护报修人和维修员的演示身份。',button('新增账号','user'))+
+    '<section class="panel">'+table(['名称','角色','状态','操作'],rows.map(u=>[clean(u.name),ROLE[u.role],u.enabled?'启用':'停用',button('编辑','user',u.id,'quiet')]),'暂无账号')+'</section>';
+}
+function statsView(){
+  const closed=db.orders.filter(o=>o.status==='CLOSED'&&localDay(o.closed)>=filters.start&&localDay(o.closed)<=filters.end);
+  const overdue=db.orders.filter(o=>o.status!=='CLOSED'&&Date.now()-o.created>86400000);
+  const minutes=closed.length?Math.round(closed.reduce((sum,o)=>sum+(o.closed-o.created),0)/closed.length/60000):null;
+  const duration=minutes===null?'—':minutes>=60?Math.floor(minutes/60)+' 小时 '+minutes%60+' 分钟':minutes+' 分钟';
+  function metric(label,value,note){return '<article class="metric"><p>'+label+'</p><strong>'+value+'</strong><small>'+note+'</small></article>';}
+  return heading('工单统计','按结单日期查看处理时长，了解当前超时情况。')+
+    '<form id="statsForm" class="panel bar"><label>起始日期<input type="date" name="start" required value="'+filters.start+'"></label><label>结束日期<input type="date" name="end" required value="'+filters.end+'"></label><button>查询</button></form>'+
+    '<div class="cards">'+metric('平均处理时长',duration,'从报修到结单，含返工')+metric('所选日期已结单',closed.length+' 单','按结单日期统计')+metric('当前超时',overdue.length+' 单','创建超过 24 小时且未关闭')+'</div>'+
+    '<section class="panel">'+table(['编号','设备','状态','操作'],overdue.map(o=>[orderNo(o.id),clean(device(o.device).name),badge(o.status),button('查看','open',o.id,'quiet')]),'当前没有超时工单')+'</section>';
+}
+function dialog(title,body,subtitle=''){
+  const el=$('detail');
+  el.innerHTML='<header><div><h2>'+title+'</h2>'+subtitle+'</div>'+closeButton+'</header>'+body;
+  if(!el.open) el.showModal();
+}
+function renderOrder(id,doAction=''){
+  const o=db.orders.find(x=>x.id===id);
+  if(!o||!visible(o)) return;
+  const d=device(o.device);
+  const events=o.events.map((e,i)=>'<li><b>'+ACTION[e.action]+'</b> <small>'+clean(person(e.by))+' · '+fmt(e.time)+'</small>'+
+    (e.text?'<p class="note">'+clean(e.text)+'</p>':'')+
+    (e.photos?.length?'<div class="photos">'+e.photos.map((src,j)=>'<img alt="工单照片 '+(j+1)+'" src="'+clean(src)+'" data-act="photo" data-id="'+id+','+i+','+j+'">').join('')+'</div>':'')+'</li>').join('');
+  const permissions=allowed(o);
+  const forms=permissions.includes(doAction)?actionForm(o,doAction):'';
+  dialog(clean(d.name),'<section class="panel pad"><div class="actions">'+badge(o.status)+'</div><p class="muted">'+clean(d.building+' · '+d.floor)+'　报修人 '+clean(person(o.reporter))+'　维修员 '+clean(person(o.tech))+'</p><h3>故障描述</h3><p class="note">'+clean(o.desc)+'</p></section>'+
+    '<div class="actions">'+permissions.map(key=>button(ACTION[key],'orderAction',id+','+key,key==='RETURN'?'danger':'primary')).join('')+'</div>'+forms+
+    '<h3>工单时间线</h3><ol class="timeline">'+events+'</ol>','<small>'+orderNo(id)+'</small>');
+}
+function field(label,name,value='',max=80){return '<label>'+label+'<input name="'+name+'" required maxlength="'+max+'" value="'+clean(value)+'"></label>';}
+function notes(label,name){return '<label>'+label+'<textarea name="'+name+'" required maxlength="500"></textarea></label>';}
+const photoField='<label>照片（可选，最多 3 张）<input type="file" name="photos" accept="image/jpeg,image/png" multiple></label>';
+function form(kind,content,label,id='',extra=''){
+  return '<form class="panel pad form" data-form="'+kind+'" data-id="'+id+'" data-extra="'+extra+'">'+content+'<p class="error" role="alert" hidden></p><button class="primary">'+label+'</button></form>';
+}
+function actionForm(o,action){
+  let content='';
+  if(action==='ASSIGN'||action==='REASSIGN'){
+    const techs=db.users.filter(u=>u.enabled&&u.role==='T'&&u.id!==o.tech);
+    if(!techs.length) return '<p class="empty">暂无可选维修员。</p>';
+    content='<label>选择维修员<select name="tech" required><option value="">请选择</option>'+techs.map(u=>'<option value="'+u.id+'">'+clean(u.name)+'</option>').join('')+'</select></label>';
+  }
+  if(action==='REASSIGN'||action==='RETURN') content+=notes(action==='RETURN'?'退回原因':'改派原因','reason');
+  if(action==='SUBMIT') content+=notes('本轮维修结果','result')+photoField;
+  if(action==='ACCEPT'||action==='CLOSE') content='<p>请确认'+ACTION[action]+'。</p>';
+  return form('action',content,'确认'+ACTION[action],o.id,action);
+}
+function createDialog(){
+  const rows=db.devices.filter(d=>d.enabled);
+  if(!rows.length){dialog('新建报修','<p class="empty">暂无启用的设备。</p>');return;}
+  dialog('新建报修',form('create','<label>搜索设备<input id="deviceQuery" placeholder="输入设备名称或编号"></label><label>选择设备<select name="device" id="deviceChoice" required></select></label>'+notes('故障描述','desc')+photoField,'提交报修'));
+  updateDevices('');
+}
+function updateDevices(q){
+  const options=db.devices.filter(d=>d.enabled&&(d.code+' '+d.name).toLowerCase().includes(q.trim().toLowerCase()));
+  $('deviceChoice').innerHTML='<option value="">'+(options.length?'请选择设备':'未找到设备')+'</option>'+options.map(d=>'<option value="'+d.id+'">'+clean(d.code+' · '+d.name+' · '+d.building+' '+d.floor)+'</option>').join('');
+}
+function editDevice(id){
+  const d=device(id)||{};
+  dialog(id?'编辑设备':'新增设备',form('device','<div class="split">'+field('设备编号','code',d.code,40)+field('设备名称','name',d.name)+field('设备类别','category',d.category)+field('楼栋','building',d.building)+field('楼层','floor',d.floor,20)+'</div>'+toggle(d),'保存',id||''));
+}
+function toggle(item){return '<label><span><input type="checkbox" name="enabled"'+(item.enabled===false?'':' checked')+'> 启用</span></label>';}
+function editUser(id){
+  const u=db.users.find(x=>x.id===id)||{};
+  dialog(id?'编辑账号':'新增账号',form('user',field('显示名称','name',u.name,60)+
+    (id?'<p class="muted">角色 '+ROLE[u.role]+'</p>':'<label>角色<select name="role"><option value="R">报修人</option><option value="T">维修员</option></select></label>')+toggle(u),'保存',id||''));
+}
+function validated(form,name){
+  const value=String(form.get(name)||'').trim();
+  if(!value) throw Error('请填写全部必填项。');
+  return value;
+}
+async function photosFrom(data){
+  const files=data.getAll('photos').filter(file=>file.size>0);
+  if(files.length>3) throw Error('每次最多选择 3 张照片。');
+  if(files.some(f=>!['image/jpeg','image/png'].includes(f.type)||f.size>5*1024*1024)) throw Error('请选择 5 MB 以内的 JPG 或 PNG 图片。');
+  return Promise.all(files.map(async file=>{
+    const bitmap=await createImageBitmap(file).catch(()=>{throw Error('图片无法读取，请换一张。');});
+    const ratio=Math.min(1,850/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+    return canvas.toDataURL('image/jpeg',.75);
+  }));
+}
+async function submitBusiness(formEl){
+  const data=new FormData(formEl),id=Number(formEl.dataset.id),kind=formEl.dataset.form, time=Date.now();
+  if(kind==='create'){
+    const d=device(Number(data.get('device')));
+    if(actor().role!=='R'||!d?.enabled) throw Error('请选择可报修的设备。');
+    const desc=validated(data,'desc'),photos=await photosFrom(data);
+    const newId=next(db.orders);
+    db.orders.push({id:newId,device:d.id,reporter:actorId,tech:null,status:'NEW',desc,created:time,events:[{action:'CREATE',by:actorId,time,photos}]});
+    persist();show('已提交报修 '+orderNo(newId));renderOrder(newId);return;
+  }
+  if(kind==='action'){
+    const name=formEl.dataset.extra,o=db.orders.find(x=>x.id===id);
+    if(!o||!allowed(o).includes(name)) throw Error('当前身份无法执行这个操作。');
+    const event={action:name,by:actorId,time};
+    if(name==='ASSIGN'||name==='REASSIGN'){
+      const tech=db.users.find(u=>u.id===Number(data.get('tech'))&&u.enabled&&u.role==='T'&&u.id!==o.tech);
+      if(!tech) throw Error('请选择另一名启用的维修员。');
+      event.text=name==='ASSIGN'?'指派给'+tech.name:person(o.tech)+' → '+tech.name+'。原因：'+validated(data,'reason');
+      o.tech=tech.id;o.status='ASSIGNED';
+    }
+    if(name==='ACCEPT') o.status='REPAIRING';
+    if(name==='SUBMIT'){event.text=validated(data,'result');event.photos=await photosFrom(data);o.status='REVIEW';}
+    if(name==='RETURN'){event.text=validated(data,'reason');o.status='REPAIRING';}
+    if(name==='CLOSE'){o.closed=time;o.status='CLOSED';}
+    o.events.push(event);persist();show('已完成'+ACTION[name]);renderOrder(id);return;
+  }
+  if(actor().role!=='S') throw Error('当前身份无权修改。');
+  if(kind==='device'){
+    const code=validated(data,'code').toUpperCase();
+    if(db.devices.some(d=>d.id!==id&&d.code===code)) throw Error('设备编号已存在。');
+    const value={id:id||next(db.devices),code,name:validated(data,'name'),category:validated(data,'category'),building:validated(data,'building'),floor:validated(data,'floor'),enabled:data.has('enabled')};
+    if(id) Object.assign(device(id),value);else db.devices.push(value);
+  }
+  if(kind==='user'){
+    const user=db.users.find(u=>u.id===id&&u.role!=='S');
+    if(id&&!user) throw Error('账号不存在。');
+    const enabled=data.has('enabled');
+    if(user&&!enabled&&db.orders.some(o=>o.status!=='CLOSED'&&(o.reporter===id||o.tech===id))) throw Error('该账号仍有关联的未关闭工单。');
+    const name=validated(data,'name');
+    if(user) Object.assign(user,{name,enabled});else db.users.push({id:next(db.users),name,role:data.get('role')==='T'?'T':'R',enabled});
+  }
+  persist();$('detail').close();show('已保存');
+}
+document.addEventListener('click',e=>{
+  const target=e.target.closest('[data-act]');
+  if(!target)return;
+  const {act,id}=target.dataset;
+  if(act==='nav'){tab=id;historyId=null;filters.status='';message='';render();}
+  if(act==='dismiss') target.closest('dialog').close();
+  if(act==='open')renderOrder(Number(id));
+  if(act==='create')createDialog();
+  if(act==='device')editDevice(Number(id));
+  if(act==='user')editUser(Number(id));
+  if(act==='history'){tab='orders';historyId=Number(id);filters.status='';message='';render();}
+  if(act==='orderAction'){const [key,action]=id.split(',');renderOrder(Number(key),action);}
+  if(act==='photo'){
+    const [key,i,j]=id.split(',').map(Number);
+    const o=db.orders.find(row=>row.id===key);
+    if(!o||!visible(o)) return;
+    const src=o.events[i]?.photos[j];
+    if(src){$('image').innerHTML='<header><h2>工单照片</h2>'+closeButton+'</header><img class="lightbox" alt="工单照片" src="'+clean(src)+'">';$('image').showModal();}
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='identity'){actorId=Number(e.target.value);tab='orders';historyId=null;filters.status='';message='';render();}
+  if(e.target.id==='stateFilter'){filters.status=e.target.value;render();}
+});
+document.addEventListener('input',e=>{if(e.target.id==='deviceQuery')updateDevices(e.target.value);});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==='searchForm'){filters.search=new FormData(f).get('search').trim();render();return;}
+  if(f.id==='statsForm'){
+    const data=new FormData(f);
+    if(data.get('start')>data.get('end')) {show('起始日期不能晚于结束日期。');return;}
+    filters.start=data.get('start');filters.end=data.get('end');message='';render();return;
+  }
+  if(!f.dataset.form)return;
+  const output=f.querySelector('.error'),submit=f.querySelector('button');
+  if(submit.disabled)return;
+  submit.disabled=true;output.hidden=true;
+  try{await submitBusiness(f);}catch(error){output.textContent=error.message;output.hidden=false;}finally{submit.disabled=false;}
+});
+$('reset').addEventListener('click',()=>{
+  if(!confirm('恢复初始数据会清空本页面新增的演示记录，确定恢复吗？'))return;
+  db=seed();actorId=1;tab='orders';historyId=null;filters.status='';filters.search='';persist();show('已恢复初始数据');
+});
+render();
+</script></body></html>

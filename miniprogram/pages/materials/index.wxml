@@ -1,0 +1,82 @@
+<view class="screen">
+  <view class="hero">
+    <view class="hero-badge">维修员备件库</view>
+    <text class="hero-title">物料库存查询</text>
+    <text class="hero-note">实时查看备件余量、预警状态与库位分布，下拉可刷新最新库存。</text>
+    <view class="hero-metrics">
+      <view class="hero-metric">
+        <text class="hero-metric-num">{{rows.length}}</text>
+        <text class="hero-metric-label">查询结果数</text>
+      </view>
+      <view class="hero-metric">
+        <text class="hero-metric-num {{lowCount > 0 ? 'warn' : ''}}">{{lowCount}}</text>
+        <text class="hero-metric-label">低库存预警</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card stack">
+    <view class="row">
+      <input
+        value="{{keyword}}"
+        maxlength="100"
+        placeholder="输入物料编号、名称或存放位置"
+        confirm-type="search"
+        bindinput="input"
+        bindconfirm="search"
+      />
+      <button class="secondary compact material-search" bindtap="search" disabled="{{loading}}">搜索</button>
+    </view>
+    <view class="filter-chips">
+      <view class="chip {{!onlyLow ? 'active' : ''}}" data-mode="all" bindtap="switchMode">全部物料 ({{rows.length}})</view>
+      <view class="chip {{onlyLow ? 'active' : ''}}" data-mode="low" bindtap="switchMode">仅看低库存 ({{lowCount}})</view>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-card">
+    <text class="error-text">{{error}}</text>
+    <button class="secondary compact" bindtap="search" disabled="{{loading}}">重试</button>
+  </view>
+
+  <view wx:elif="{{loading}}" class="empty-card">
+    <text class="empty-title">正在查询物料库存…</text>
+    <text class="empty-desc">请稍候，正在同步最新余量</text>
+  </view>
+
+  <view wx:elif="{{!displayRows.length}}" class="empty-card">
+    <text class="empty-title">{{onlyLow ? '当前无低库存预警物料' : '暂无符合条件的物料'}}</text>
+    <text class="empty-desc">{{onlyLow ? '所有查询结果库存均高于预警线' : '可尝试更换关键词或清空搜索条件'}}</text>
+  </view>
+
+  <view wx:for="{{displayRows}}" wx:key="id" class="card">
+    <view class="row-start">
+      <view style="flex:1;min-width:0;">
+        <text class="title note">{{item.name}}</text>
+        <text class="muted spaced code">编号：{{item.code}}</text>
+      </view>
+      <view wx:if="{{item.quantity <= item.minimumQuantity}}" class="state LOW">
+        <view class="state-dot"/>
+        <text>低库存</text>
+      </view>
+      <view wx:else class="state OK">
+        <view class="state-dot"/>
+        <text>正常</text>
+      </view>
+    </view>
+
+    <view class="material-stats">
+      <view class="material-stat {{item.quantity <= item.minimumQuantity ? 'low' : ''}}">
+        <text class="material-stat-val">{{item.quantity}} {{item.unit}}</text>
+        <text class="material-stat-label">当前库存</text>
+      </view>
+      <view class="material-stat">
+        <text class="material-stat-val">{{item.minimumQuantity}} {{item.unit}}</text>
+        <text class="material-stat-label">预警库存</text>
+      </view>
+      <view class="material-stat">
+        <text class="material-stat-val" style="font-size:25rpx;">{{item.location}}</text>
+        <text class="material-stat-label">存放位置</text>
+      </view>
+    </view>
+  </view>
+</view>
